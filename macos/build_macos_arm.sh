@@ -86,7 +86,7 @@ if [ "$(uname -s)" != "Darwin" ]; then
 fi
 
 for tool in xcodebuild xcrun lipo codesign ditto hdiutil otool plutil; do
-    command -v "$tool" >/dev/null 2>&1 || die "找不到 $tool，请安装 Xcode（xcode-select --install 或从 App Store 安装）。"
+    command -v "$tool" >/dev/null 2>&1 || die "找不到 ${tool}，请安装 Xcode（xcode-select --install 或从 App Store 安装）。"
 done
 command -v /usr/libexec/PlistBuddy >/dev/null 2>&1 || die "找不到 /usr/libexec/PlistBuddy"
 
@@ -96,14 +96,14 @@ XCODE_MAJOR="${XCODE_VER%%.*}"
 case "$XCODE_MAJOR" in
     ''|*[!0-9]*) die "无法识别 Xcode 版本：$XCODE_VER" ;;
 esac
-[ "$XCODE_MAJOR" -ge 15 ] || die "需要 Xcode 15 或更新版本（当前 $XCODE_VER）。"
-log "Xcode $XCODE_VER；系统 $(sw_vers -productVersion)（$(uname -m)）；目标架构 arm64，最低 macOS $MIN_MACOS"
+[ "$XCODE_MAJOR" -ge 15 ] || die "需要 Xcode 15 或更新版本（当前 ${XCODE_VER}）。"
+log "Xcode ${XCODE_VER}；系统 $(sw_vers -productVersion)（$(uname -m)）；目标架构 arm64，最低 macOS $MIN_MACOS"
 
 if [ -n "$PACK" ]; then
     [ -f "$PACK" ] || die "--pack 指定的文件不存在：$PACK"
     case "$PACK" in
         *.pal98pak) ;;
-        *) warn "资源包文件名不是 .pal98pak 结尾（$PACK），仍按原样打包。" ;;
+        *) warn "资源包文件名不是 .pal98pak 结尾（${PACK}），仍按原样打包。" ;;
     esac
     PACK="$(cd "$(dirname "$PACK")" && pwd)/$(basename "$PACK")"
 fi
@@ -150,7 +150,7 @@ ensure_sdl() {
     local url="https://github.com/libsdl-org/SDL/archive/refs/tags/$DEFAULT_SDL_TAG.tar.gz"
     mkdir -p "$BUILD_DIR/.cache"
     if [ ! -s "$tarball" ]; then
-        log "下载 SDL3 源码（$DEFAULT_SDL_TAG）..."
+        log "下载 SDL3 源码（${DEFAULT_SDL_TAG}）..."
         curl -fL --retry 3 --connect-timeout 20 -o "$tarball.part" "$url" || {
             rm -f "$tarball.part"
             die "下载 SDL3 失败。请检查网络，或在仓库里执行 git submodule update --init --recursive 后再试。"
@@ -164,7 +164,7 @@ ensure_sdl() {
     mkdir -p "$SDL_DIR"
     ( cd "$tmpdir" && tar -cf - . ) | ( cd "$SDL_DIR" && tar -xf - )
     rm -rf "$tmpdir"
-    [ -f "$SDL_PROJ" ] || die "下载的 SDL3 源码里没有 Xcode 工程（$SDL_PROJ），请手动初始化子模块。"
+    [ -f "$SDL_PROJ" ] || die "下载的 SDL3 源码里没有 Xcode 工程（${SDL_PROJ}），请手动初始化子模块。"
 }
 ensure_sdl
 
@@ -242,7 +242,7 @@ ensure_gengitrev
 DERIVED="$BUILD_DIR/DerivedData"
 XCODE_LOG="$BUILD_DIR/xcodebuild.log"
 
-log "开始编译 Release / arm64（日志：$XCODE_LOG）..."
+log "开始编译 Release / arm64（日志：${XCODE_LOG}）..."
 set +e
 xcodebuild \
     -project "$ROOT/macos/Pal.xcodeproj" \
@@ -264,7 +264,7 @@ BUILD_RC=$?
 set -e
 if [ "$BUILD_RC" -ne 0 ]; then
     tail -n 120 "$XCODE_LOG" >&2
-    die "xcodebuild 失败（退出码 $BUILD_RC）。完整日志：$XCODE_LOG"
+    die "xcodebuild 失败（退出码 ${BUILD_RC}）。完整日志：$XCODE_LOG"
 fi
 
 BUILT_APP=""
@@ -279,7 +279,7 @@ done
 if [ -z "$BUILT_APP" ]; then
     BUILT_APP="$(find "$DERIVED/Build/Products" -maxdepth 3 -name '*.app' -type d 2>/dev/null | head -n 1 || true)"
 fi
-[ -n "$BUILT_APP" ] && [ -d "$BUILT_APP" ] || die "找不到编译出的 .app（查看 $XCODE_LOG）。"
+[ -n "$BUILT_APP" ] && [ -d "$BUILT_APP" ] || die "找不到编译出的 .app（查看 ${XCODE_LOG}）。"
 log "编译完成：$BUILT_APP"
 
 # ---------------------------------------------------------------------------
@@ -338,7 +338,7 @@ FW_BIN="$FW_BUNDLE/Versions/A/SDL3"
 [ -f "$FW_BIN" ] || FW_BIN="$FW_BUNDLE/SDL3"
 [ -f "$FW_BIN" ] || die "SDL3.framework 内找不到 SDL3 可执行文件。"
 for f in "$RES/sdlpal.icns" "$RES/install_bg.jpg"; do
-    [ -f "$f" ] || warn "缺少资源：$f（不影响启动，但界面可能有缺图）"
+    [ -f "$f" ] || warn "缺少资源：${f}（不影响启动，但界面可能有缺图）"
 done
 
 # rpath / SDL3 依赖修正（Xcode 正常情况下已配好，这里只做安全检查）
@@ -358,7 +358,7 @@ if [ -n "$DEP_SDL" ]; then
     case "$DEP_SDL" in
         @rpath/*|@executable_path/*|@loader_path/*) : ;;
         *)
-            warn "SDL3 依赖路径是绝对路径（$DEP_SDL），改为 @rpath/SDL3.framework/Versions/A/SDL3"
+            warn "SDL3 依赖路径是绝对路径（${DEP_SDL}），改为 @rpath/SDL3.framework/Versions/A/SDL3"
             install_name_tool -change "$DEP_SDL" '@rpath/SDL3.framework/Versions/A/SDL3' "$BIN" || warn "修改 SDL3 依赖路径失败"
             ;;
     esac
@@ -377,7 +377,7 @@ case " $FW_ARCHS " in
     *" arm64 "*) ;;
     *) die "SDL3.framework 架构为 [$FW_ARCHS]，不含 arm64！" ;;
 esac
-log "主程序架构：$EXE_ARCHS；SDL3.framework 架构：$FW_ARCHS"
+log "主程序架构：${EXE_ARCHS}；SDL3.framework 架构：$FW_ARCHS"
 case " $EXE_ARCHS " in
     *" x86_64 "*) warn "主程序同时含 x86_64（Universal）；本包面向 Apple Silicon，仍可正常运行。" ;;
 esac
@@ -398,7 +398,7 @@ fi
 log "签名校验通过"
 
 if [ -n "$NOTARIZE_PROFILE" ]; then
-    log "提交 Apple 公证（notarytool profile：$NOTARIZE_PROFILE）..."
+    log "提交 Apple 公证（notarytool profile：${NOTARIZE_PROFILE}）..."
     NOTARIZE_ZIP="$BUILD_DIR/notarize-upload.zip"
     rm -f "$NOTARIZE_ZIP"
     ditto -c -k --keepParent "$APP" "$NOTARIZE_ZIP" || die "生成公证上传 zip 失败"
@@ -429,7 +429,7 @@ if [ "$DO_DMG" = "1" ]; then
     ln -s /Applications "$DMG_ROOT/Applications"
     if [ -n "$PACK" ]; then
         log "资源包一并打包：$(basename "$PACK")（$(du -h "$PACK" | awk '{print $1}')）"
-        cp "$PACK" "$DMG_ROOT/$APP_NAME资源包.pal98pak" || die "复制资源包失败（磁盘空间是否足够？）"
+        cp "$PACK" "$DMG_ROOT/${APP_NAME}资源包.pal98pak" || die "复制资源包失败（磁盘空间是否足够？）"
     fi
     cat > "$DMG_ROOT/使用说明.txt" <<EOF
 $APP_NAME · macOS Apple Silicon (arm64)
@@ -438,7 +438,7 @@ $APP_NAME · macOS Apple Silicon (arm64)
 2. 第一次打开：在「应用程序」里右键点它 → 打开 → 再点「打开」。
    （未做 Apple 公证时系统会提示「无法验证开发者」，只需第一次这样放行。）
 3. 游戏首次启动会打开导入窗口：点「选择资源包」，选中
-   「$APP_NAME资源包.pal98pak」（或直接把资源包拖进窗口 / 拖到 App 图标上）。
+   「${APP_NAME}资源包.pal98pak」（或直接把资源包拖进窗口 / 拖到 App 图标上）。
 4. 等待导入完成（约 1–3 分钟），完成后自动进入游戏。
 
 游戏数据、高清美术、存档、设置都在：
@@ -446,7 +446,7 @@ $APP_NAME · macOS Apple Silicon (arm64)
   （game/ 原版游戏文件，hd2d/ 高清美术，save/ 存档与 sdlpal.cfg / sdlpal.log）
 
 如果 dmg 里没有附带资源包：请先按仓库 README 把「美术资源包」和「游戏资源包」
-合并成「$APP_NAME资源包.pal98pak」，再用上面的方式导入。
+合并成「${APP_NAME}资源包.pal98pak」，再用上面的方式导入。
 EOF
     log "生成 dmg：$DMG_PATH"
     rm -f "$DMG_PATH"
@@ -471,7 +471,7 @@ fi
 # ---------------------------------------------------------------------------
 echo
 log "构建完成 ✔"
-echo "  App 架构   : $EXE_ARCHS（最低 macOS $MIN_MACOS）"
+echo "  App 架构   : ${EXE_ARCHS}（最低 macOS ${MIN_MACOS}）"
 echo "  App 暂存   : $APP"
 if [ "$DO_ZIP" = "1" ] && [ -f "$ZIP_PATH" ]; then
     printf '  产物       : %s（%s）\n' "$ZIP_PATH" "$(du -h "$ZIP_PATH" | awk '{print $1}')"
@@ -485,4 +485,4 @@ fi
 echo
 echo "在 Apple Silicon Mac 上首次运行（未经公证时）如被 Gatekeeper 拦截："
 echo "  在访达里右键 App → 打开 → 打开；或执行：xattr -dr com.apple.quarantine \"$APP\""
-echo "首次启动会要求导入「$APP_NAME资源包.pal98pak」，导入后即可开始游戏。"
+echo "首次启动会要求导入「${APP_NAME}资源包.pal98pak」，导入后即可开始游戏。"
