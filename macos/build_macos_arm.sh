@@ -435,8 +435,16 @@ if [ "$DO_DMG" = "1" ]; then
 $APP_NAME · macOS Apple Silicon (arm64)
 
 1. 把「$APP_NAME.app」拖进右侧的「Applications」（应用程序）文件夹。
-2. 第一次打开：在「应用程序」里右键点它 → 打开 → 再点「打开」。
-   （未做 Apple 公证时系统会提示「无法验证开发者」，只需第一次这样放行。）
+2. 第一次打开（重要）：本包是 ad-hoc 临时签名，未做 Apple Developer ID 签名与公证。
+   从浏览器下载的 dmg 会带 com.apple.quarantine 隔离标记，直接双击会被 Gatekeeper
+   拦截并提示「无法验证开发者」。这与 sudo 权限无关，输入密码不会解除拦截。
+   请在「终端」执行下面这一条命令（不需要 sudo、不需要密码）：
+
+     xattr -dr com.apple.quarantine "/Applications/$APP_NAME.app"
+
+   执行后双击 App 即可直接运行，之后都不用再处理。
+   也可以走图形界面：系统设置 → 隐私与安全性 →「仍要打开」放行一次。
+   （若下载的是 zip，用终端 unzip 解压出来的 App 不带隔离标记，可直接打开。）
 3. 游戏首次启动会打开导入窗口：点「选择资源包」，选中
    「${APP_NAME}资源包.pal98pak」（或直接把资源包拖进窗口 / 拖到 App 图标上）。
 4. 等待导入完成（约 1–3 分钟），完成后自动进入游戏。
@@ -484,5 +492,6 @@ if [ -f "$CHECKSUM_FILE" ]; then
 fi
 echo
 echo "在 Apple Silicon Mac 上首次运行（未经公证时）如被 Gatekeeper 拦截："
-echo "  在访达里右键 App → 打开 → 打开；或执行：xattr -dr com.apple.quarantine \"$APP\""
+echo "  xattr -dr com.apple.quarantine \"/Applications/${APP_NAME}.app\""
+echo "  （不需要 sudo；提示输入密码与 Gatekeeper 限制无关。也可在 系统设置 → 隐私与安全性 点「仍要打开」）"
 echo "首次启动会要求导入「${APP_NAME}资源包.pal98pak」，导入后即可开始游戏。"

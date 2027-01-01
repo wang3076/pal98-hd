@@ -47,7 +47,28 @@ jobs:
           fi
           bash macos/build_macos_arm.sh "${args[@]}"
           lipo -archs "build/macos-arm64/stage/仙剑98高清.app/Contents/MacOS/Pal"
+          xattr -cr dist/
           ls -lh dist/
+
+      - name: 写入首次运行说明
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## 首次运行（未做 Apple Developer ID 签名与公证）
+
+          浏览器下载的 dmg/zip 会带 `com.apple.quarantine` 隔离标记，直接双击
+          `/Applications/仙剑98高清.app` 会被 Gatekeeper 拦截（提示「无法验证开发者」）。
+          **这与 sudo 权限无关，输入管理员密码不会解除拦截。**
+
+          安装后请在「终端」执行一次（不需要 sudo、不需要密码）：
+
+          ```bash
+          xattr -dr com.apple.quarantine "/Applications/仙剑98高清.app"
+          ```
+
+          然后双击 App 即可直接运行。也可在「系统设置 → 隐私与安全性」点「仍要打开」。
+          若下载 zip 并用终端 `unzip` 解压，解压出的 App 不带隔离标记，可直接打开。
+          要彻底免掉这一步，需在 GitHub Actions Secrets 配置 Apple Developer ID 证书与公证凭据。
+          EOF
 
       - name: 上传产物
         uses: actions/upload-artifact@v4

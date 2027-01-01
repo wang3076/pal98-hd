@@ -61,10 +61,14 @@ bash macos/build_macos_arm.sh --help
 ## 安装与首次启动
 
 1. 打开 dmg，把 `仙剑98高清.app` 拖到「应用程序」。
-2. 首次启动（ad-hoc 签名 / 未公证）：在访达里右键 App →「打开」→「打开」。若仍被拦截，可执行：
+2. 首次启动（ad-hoc 签名 / 未公证，必做一次）：从浏览器下载带来的 `com.apple.quarantine`
+   隔离标记会让 Gatekeeper 拒绝直接双击启动（提示「无法验证开发者」）。这**不是 sudo 权限问题**，
+   输入管理员密码不会解除拦截。请在「终端」执行一次（不需要 sudo、不需要密码）：
    ```bash
    xattr -dr com.apple.quarantine "/Applications/仙剑98高清.app"
    ```
+   之后直接双击 App 即可运行。也可以在「系统设置 → 隐私与安全性」点「仍要打开」放行一次；
+   若下载 zip 并用终端 `unzip` 解压，解压出的 App 不带隔离标记，可直接打开。
 3. 首次启动会弹出导入窗口：点「选择资源包」选中 `仙剑98高清资源包.pal98pak`（或把包拖进窗口 / 拖到 App 图标上）。导入完自动进游戏。
 4. 游戏文件、高清美术、存档与设置都在 `~/Library/Application Support/Pal98HD/`（`game/`、`hd2d/`、`save/`）。
 
@@ -103,7 +107,7 @@ xcodebuild -project macos/Pal.xcodeproj -scheme SDLPal -configuration Release \
 - **`xcodebuild` 报找不到 SDL3 或 `SDL.xcodeproj`**：`3rd/SDL` 子模块没拉下来。脚本会自动 `git submodule update --init 3rd/SDL`，无 git 时下载 SDL `release-3.4.22`；网络受限时可先手动拉好子模块再跑 `--no-fetch-sdl`。
 - **构建失败**：完整日志在 `build/macos-arm64/xcodebuild.log`，脚本失败时会打印末尾 120 行。
 - **App 无法启动 / 提示找不到 SDL3.framework**：确认 `Contents/Frameworks/SDL3.framework` 存在且 `lipo -archs` 含 `arm64`；脚本在打包时会检查并修正 `@rpath`。
-- **显示「无法验证开发者」**：右键打开或 `xattr -dr com.apple.quarantine`；根本解决用 `--sign` + `--notarize`。
+- **显示「无法验证开发者」/ 直接运行 `.app` 被拦截、输入 sudo 密码也没用**：原因是 ad-hoc 临时签名 + 未公证 + 下载残留 `com.apple.quarantine`，不是权限问题。执行 `xattr -dr com.apple.quarantine "/Applications/仙剑98高清.app"`（无需 sudo）后即可直接打开；根本解决用 `--sign` + `--notarize`。
 - **首次启动一直停在导入页**：需要先导入 `.pal98pak` 资源包；包没合并好或下载不完整时参考 `docs/README.md` 重新合并。
 
 ## CI
