@@ -45,7 +45,7 @@ python3 merge_packs.py 仙剑98-美术资源包.zip 仙剑98-游戏资源包.zip
 
 | 平台 | 做法 |
 |---|---|
-| Mac | Xcode 打开 `macos/Pal.xcodeproj`，系统要 macOS 13 以上 |
+| Mac | Apple Silicon（arm64）打包：`bash macos/build_macos_arm.sh`，产物在 `dist/`（见 [macos/README.md](https://github.com/jhaizhou-ops/pal98-hd/blob/main/macos/README.md)）；也可以 Xcode 打开 `macos/Pal.xcodeproj` 手动构建，系统要 macOS 13 以上 |
 | iPhone、iPad | 在 `ios/SDLPal` 里 `pod install`，再打开 `SDLPal.xcworkspace` |
 | 安卓 | 在 `android` 里 `./gradlew assembleRelease` |
 | 鸿蒙 | 见 [harmonyos/README.md](https://github.com/jhaizhou-ops/pal98-hd/blob/main/harmonyos/README.md) |
@@ -159,6 +159,8 @@ See [PortMaster installation, data layout and build instructions](../unix/portma
 ### macOS
 
 Open `macos/Pal.xcodeproj` with Xcode and build (SDL is built from the `3rd/SDL` submodule). Requires macOS 13 or later; both Apple silicon and Intel are supported.
+
+For a self-contained Apple Silicon (arm64) package (`.app` + `.dmg` / `.zip`), run `bash macos/build_macos_arm.sh` on macOS. It forces `ARCHS=arm64`, assembles `仙剑98高清.app` with the bundled `SDL3.framework` and installer background, verifies the architecture and signature, and writes the artifacts to `dist/`. Pass `--pack <file>.pal98pak` to include the resource pack in the dmg; see `macos/README.md` for signing/notarization and troubleshooting.
 
 On first launch the app asks for the HD resource pack (`.pal98pak`): pick it, drop it on the window, or double-click it in Finder. Game files, HD art and saves live in `~/Library/Application Support/Pal98HD` (`game/`, `hd2d/`, `save/`).
 

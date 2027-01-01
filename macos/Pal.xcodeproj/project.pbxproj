@@ -116,6 +116,7 @@
 		B7F0C0D02E5A000100000013 /* uibattle_modern.c in Sources */ = {isa = PBXBuildFile; fileRef = B7F0C0D02E5A000100000014 /* uibattle_modern.c */; };
 		C63DF68B1EC50B7300C778B8 /* util.mm in Sources */ = {isa = PBXBuildFile; fileRef = C63DF68A1EC50B7300C778B8 /* util.mm */; };
 		98AD000000000000000000A1 /* hdinstall.m in Sources */ = {isa = PBXBuildFile; fileRef = 98AD000000000000000000A2 /* hdinstall.m */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
+		98AD000000000000000000B1 /* install_bg.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 98AD000000000000000000B2 /* install_bg.jpg */; };
 		C650609620F653B300397B73 /* glslp.c in Sources */ = {isa = PBXBuildFile; fileRef = C650609420F653B300397B73 /* glslp.c */; };
 		C65BC11D1CFAF1780037E9A2 /* overlay.c in Sources */ = {isa = PBXBuildFile; fileRef = C65BC11C1CFAF1780037E9A2 /* overlay.c */; };
 		C65BC11F1CFAF7790037E9A2 /* audio.c in Sources */ = {isa = PBXBuildFile; fileRef = C65BC11E1CFAF7790037E9A2 /* audio.c */; };
@@ -569,6 +570,7 @@
 		C6399927204557B4005B20CE /* mini_glloader.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = mini_glloader.h; sourceTree = "<group>"; };
 		C63DF68A1EC50B7300C778B8 /* util.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = util.mm; sourceTree = "<group>"; };
 		98AD000000000000000000A2 /* hdinstall.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = hdinstall.m; sourceTree = "<group>"; };
+		98AD000000000000000000B2 /* install_bg.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = install_bg.jpg; sourceTree = SOURCE_ROOT; };
 		C650609420F653B300397B73 /* glslp.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = glslp.c; sourceTree = "<group>"; };
 		C650609520F653B300397B73 /* glslp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = glslp.h; sourceTree = "<group>"; };
 		C65BC11C1CFAF1780037E9A2 /* overlay.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = overlay.c; sourceTree = "<group>"; };
@@ -955,6 +957,7 @@
 				C63DF68A1EC50B7300C778B8 /* util.mm */,
 				98AD000000000000000000A2 /* hdinstall.m */,
 				716EB9C60D77340300D5DE1F /* sdlpal.icns */,
+				98AD000000000000000000B2 /* install_bg.jpg */,
 				8D1107310486CEB800E47090 /* Info.plist */,
 				089C165CFE840E0CC02AAC07 /* InfoPlist.strings */,
 			);
@@ -1687,6 +1690,7 @@
 			files = (
 				8D11072B0486CEB800E47090 /* InfoPlist.strings in Resources */,
 				716EB9C70D77340300D5DE1F /* sdlpal.icns in Resources */,
+				98AD000000000000000000B1 /* install_bg.jpg in Resources */,
 				71E23E9313F6D1AD001287B6 /* D.dat in Resources */,
 				71E23E9C13F6D1AD001287B6 /* imdct_s.dat in Resources */,
 				C6D61D6C2619A20C000622C2 /* COPYING in Resources */,

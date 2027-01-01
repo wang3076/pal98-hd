@@ -287,3 +287,9 @@ emscripten/*.cpp
 
 # win32/build_deps.ps1 的产物
 win32/deps/
+
+# macOS 打包产物
+dist/
+
+# WorkBuddy 本地记忆
+.workbuddy/

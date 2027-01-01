@@ -1,0 +1,60 @@
+name: macOS ARM64 游戏包
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos-arm64:
+    name: 构建 macOS arm64 App（dmg + zip）
+    runs-on: macos-15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 准备子模块（可选）
+        run: |
+          # fork / 快照仓库可能没有登记子模块 gitlink，或 ../ 相对地址失效：
+          # 能初始化就初始化，失败也不报错，后面的构建脚本会自动下载 SDL3 源码并生成占位 gengitrev。
+          if [ -f .gitmodules ]; then
+            sed -i.bak 's#\.\./#https://github.com/sdlpal/#g' .gitmodules
+          fi
+          for sub in 3rd/SDL scripts; do
+            if git ls-files --stage -- "$sub" | grep -q '^160000'; then
+              git submodule update --init --recursive -- "$sub" || echo "::warning::子模块 $sub 初始化失败，交给构建脚本兜底"
+            else
+              echo "仓库未登记子模块 $sub，跳过（构建脚本会兜底）"
+            fi
+          done
+          git submodule status || true
+
+      - name: 编译并打包 macOS arm64
+        run: |
+          chmod +x macos/build_macos_arm.sh
+          args=()
+          ver="${GITHUB_REF_NAME#v}"
+          if [[ "$ver" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            args=(--version "$ver")
+          fi
+          bash macos/build_macos_arm.sh "${args[@]}"
+          lipo -archs "build/macos-arm64/stage/仙剑98高清.app/Contents/MacOS/Pal"
+          ls -lh dist/
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: pal98hd-macos-arm64
+          path: |
+            dist/仙剑98高清-macOS-arm64.zip
+            dist/仙剑98高清-macOS-arm64.dmg
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
