@@ -1,19 +1,6 @@
 name: PortMaster CI
 
 on:
-  pull_request:
-    branches: [ "main", "master" ]
-    paths:
-      - '.github/workflows/portmaster.yml'
-      - '.gitmodules'
-      - '3rd/SDL'
-      - 'unix/**'
-      - 'shaders/**'
-      - 'sdl_compat/**'
-      - '*.c'
-      - '*.cpp'
-      - '*.h'
-      - '*.inc'
   workflow_dispatch:
 
 permissions:

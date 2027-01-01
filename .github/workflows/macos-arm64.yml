@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: macos-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-macos-arm64:
     name: 构建 macOS arm64 App（dmg + zip）
